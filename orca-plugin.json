@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 2,
+  "id": "token-dashboard",
+  "name": "Orca Token Dashboard",
+  "version": "0.1.0",
+  "description": "在本机按成员、会话和轮次查看 Codex Token 用量。",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "token-dashboard",
+        "title": "Orca Token Dashboard",
+        "icon": "bar-chart-3",
+        "entry": "src/panel.html"
+      }
+    ]
+  },
+  "capabilities": []
+}

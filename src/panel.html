@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orca Token Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#192c39;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:28px 32px 48px}
+header,.row,.filters,.tabs,.brand,summary,.rank,.keys{display:flex;align-items:center;gap:12px}
+header,.row,summary{justify-content:space-between}header,.filters,.keys{flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-.5px}h2{font-size:16px}small,.muted,footer{font-size:12px;color:#647480}
+.logo{background:#143d40;color:#baf4db;width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #dce2e5;border-radius:9px;padding:8px 13px;cursor:pointer;max-width:100%}
+button:hover,select:hover,summary:hover{background:#edf6f2}button:disabled{opacity:.55}
+.tabs{background:#e8edf0;border-radius:10px;gap:0;padding:3px}.tabs button{background:none;border:none;font-size:13px;padding:7px 15px}
+.tabs [aria-pressed=true]{background:white;box-shadow:0 1px 4px #1427311c;color:#076659;font-weight:650}
+.filters{margin:23px 0 16px}.filters small{margin-left:auto}#refresh{color:#106557;font-weight:600}
+.card{background:white;border:1px solid #e1e7ea;border-radius:16px;padding:20px 22px;min-width:0}
+.hero{background:#103d40;color:white;border:0;display:grid;grid-template-columns:1.2fr 2fr;gap:20px;align-items:center;padding:23px 26px}
+.hero small{color:#b3d5d2}.total{font-size:clamp(27px,4vw,42px);font-weight:650;line-height:1.35;letter-spacing:-1px}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.parts b{display:block;font-size:clamp(14px,2vw,21px);margin-top:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.stack,.track{display:flex;border-radius:6px;overflow:hidden}.stack{height:7px;margin-top:14px;background:#ffffff1c}.track{height:8px;background:#eff3f5;flex:1}.track i{background:#2b9683;border-radius:6px}
+.grid{display:grid;grid-template-columns:1.32fr 1fr;gap:16px;margin:16px 0}.rank{gap:10px;margin-top:11px;font-size:13px}.rank span{min-width:54px}.rank b{width:94px;text-align:right}
+.chart{display:flex;align-items:stretch;height:190px;gap:2%;margin:18px 0 9px;background:repeating-linear-gradient(to top,#eaf0f1 0 1px,transparent 1px 25%)}
+.col{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.bar{background:#6eb8aa;width:66%;max-width:42px;border-radius:5px 5px 0 0}.col:last-child .bar,.col:hover .bar{background:#087569}
+.col small{font-size:11px;margin-bottom:3px}.col em{position:absolute;bottom:-24px;font:11px sans-serif;color:#687983}
+.chartbox{margin-bottom:32px}.keys{gap:6px;margin:10px 0}.keys button{font-size:12px;padding:4px 10px}.keys [aria-pressed=true]{background:#dff3eb;color:#126254;border-color:#dff3eb}
+details{border-top:1px solid #e8edef}summary{list-style:none;cursor:pointer;padding:12px 3px}summary::-webkit-details-marker{display:none}
+summary:before{content:"›";font-size:20px;color:#77908f}details[open]>summary:before{transform:rotate(90deg)}
+summary span:first-of-type{flex:1;min-width:0}summary b{white-space:nowrap}
+.detail{background:#f6f9fa;padding:12px;border-radius:10px;margin-bottom:10px;font-size:13px}.detail div+div{margin-top:7px}
+footer{margin-top:16px;line-height:1.9;overflow-wrap:anywhere}#notice{color:#647480;font-size:12px;margin-bottom:9px;overflow-wrap:anywhere}.empty{padding:24px 0;color:#657480}.label{color:#117262;font-size:12px;background:#e2f4ed;border-radius:7px;padding:5px 9px}
+@media(max-width:820px){main{padding:16px}.grid,.hero{grid-template-columns:1fr}.hero{gap:14px}.filters small{margin:0}.chart{height:145px}.parts b{font-size:18px}}
+@media(max-width:520px){main{padding:10px}.card{padding:14px}.brand{gap:8px}.logo{width:34px;height:34px}h1{font-size:17px}.tabs{width:100%}.tabs button{flex:1;padding:7px 0}.filters{gap:7px;margin-top:14px}.filters small{width:100%}.parts{display:block}.parts div{display:flex;justify-content:space-between;align-items:center}.parts b{font-size:15px}.grid{gap:10px;margin:10px 0}.row{flex-wrap:wrap;gap:5px}.chart{gap:1%}.col small{font-size:10px}.col em{font-size:10px}.rank{gap:6px}summary{font-size:13px;gap:6px}summary small{display:block}.detail .row{display:block}.detail b{display:block}.total{font-size:32px}.label{font-size:11px}.hero{gap:8px}}
+</style>
+<main>
+<header><div class="brand"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 21V13M10 21V6M16 21V10M22 21V3"/></svg></div><div><h1>Orca Token Dashboard</h1><small id="stamp">本机 Codex · 北京时间</small></div></div><span class="label" id="mode"></span></header>
+<div class="filters"><div class="tabs" id="ranges"></div><select id="member" aria-label="筛选成员"></select><button id="refresh">↻ 刷新</button><small id="period"></small></div>
+<p id="notice" role="status"></p>
+<div id="view"></div><footer id="coverage"></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US')
+const sum=rows=>rows.reduce((a,r)=>a.map((x,i)=>x+r.v[i]),[0,0,0])
+const total=v=>v[0]+v[1]+v[2], amount=r=>total(r.v), desc=(a,b)=>amount(b)-amount(a)
+const names=['非缓存输入','缓存输入','输出'],colors=['#5fd7bb','#a7bcff','#ffc275']
+const split=v=>v.map((x,i)=>names[i]+' '+fmt(x)).join(' · ')
+const shift=(day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10)
+let db,range=1,byTurn=false
+const buttons=(labels,index,kind)=>labels.map((s,i)=>'<button data-'+kind+'="'+i+'" aria-pressed="'+(i===index)+'">'+s+'</button>').join('')
+function render(){
+ const end=db.updated.slice(0,10),who=$('member').value
+ const first=db.data.flatMap(s=>s.rows.map(r=>r.day)).sort()[0]||end
+ const start=[end,shift(end,-6),end.slice(0,8)+'01',first][range]
+ $('ranges').innerHTML=buttons(['今天','近7天','本月','全部'],range,'range')
+ $('period').textContent=start+' 至 '+end+' · 北京时间'
+ const sessions=db.data.filter(s=>!who||s.who===who).map(s=>{
+   const rows=s.rows.filter(r=>r.day>=start&&r.day<=end)
+   return {...s,rows,v:sum(rows)}
+ }).filter(s=>s.rows.length).sort(desc)
+ const rows=sessions.flatMap(s=>s.rows),v=sum(rows),n=total(v)
+ const ranks=[...db.members,'未知'].filter(m=>!who||who===m).map(m=>({m,v:sum(sessions.filter(s=>s.who===m))})).sort(desc)
+ const daily=new Map()
+ for(const r of rows)daily.set(r.day,(daily.get(r.day)||0)+amount(r))
+ const count=Math.round((Date.parse(end)-Date.parse(start))/86400000)+1
+ const step=Math.max(1,Math.ceil(count/(innerWidth<360?5:innerWidth<1000?7:12))),bins=[]
+ for(let i=0;i<count;i+=step){
+   const d=shift(start,i),until=shift(start,Math.min(i+step,count)-1)
+   let val=0
+   for(let j=i;j<Math.min(i+step,count);j++)val+=daily.get(shift(start,j))||0
+   bins.push({d,until,val})
+ }
+ const peak=Math.max(1,...bins.map(b=>b.val))
+ const compact=x=>x>=1e9?(x/1e9).toFixed(1)+'B':x>=1e6?(x/1e6).toFixed(1)+'M':x>=1e3?Math.round(x/1000)+'k':x
+ const chart=bins.map(b=>'<div class="col" title="'+b.d+' 至 '+b.until+' · '+fmt(b.val)+'"><small>'+compact(b.val)+'</small><div class="bar" style="height:'+b.val/peak*82+'%"></div><em>'+b.d.slice(5).replace('-','/')+'</em></div>').join('')
+ const ranking=ranks.map(r=>'<div class="rank" title="'+split(r.v)+'"><span>'+r.m+'</span><div class="track"><i style="width:'+amount(r)/Math.max(1,amount(ranks[0]))*100+'%"></i></div><b>'+fmt(amount(r))+'</b></div>').join('')
+ const turns=sessions.flatMap(s=>{
+   const groups=new Map()
+   for(const r of s.rows){if(!groups.has(r.n))groups.set(r.n,[]);groups.get(r.n).push(r)}
+   return [...groups].map(([k,rr])=>({...s,n:k,rows:rr,v:sum(rr)}))
+ }).sort(desc)
+ const items=byTurn?turns:sessions
+ const turn=k=>k?'第 '+k+' 轮':'轮次未知'
+ const list=items.map((s,i)=>{
+   const title=s.who+' · 会话 '+s.start.slice(5)+(s.ordinal>1?' ('+s.ordinal+')':'')
+   const sub=byTurn?s.rows[0].day+' '+s.rows[0].from+' 起计'+(s.fork?' · 分叉':''):'共 '+new Set(s.rows.map(r=>r.n)).size+' 个轮次分组'+(s.fork?' · 分叉':'')
+   return '<details><summary><span>'+(i+1)+'. '+title+(byTurn?' / '+turn(s.n):'')+'<br><small>'+sub+'</small></span><b>'+fmt(amount(s))+'</b></summary><div class="detail"><div>'+split(s.v)+'</div>'+s.rows.map(r=>'<div class="row"><span>'+r.day+' '+r.from+'–'+r.to+' · '+turn(r.n)+'</span><b>'+fmt(amount(r))+'</b></div><small>'+split(r.v)+'</small>').join('')+'</div></details>'
+ }).join('')
+ $('view').innerHTML='<section class="card hero"><div><small>'+(who||'全团队')+' · Token 总量</small><div class="total">'+fmt(n)+'</div><small>'+sessions.length+' 个会话 · '+turns.length+' 个轮次分组</small></div><div><div class="parts">'+v.map((x,i)=>'<div><small><i class="dot" style="background:'+colors[i]+'"></i>'+names[i]+'</small><b>'+fmt(x)+'</b></div>').join('')+'</div><div class="stack">'+v.map((x,i)=>'<i style="background:'+colors[i]+';width:'+100*x/(n||1)+'%"></i>').join('')+'</div></div></section>'+
+ '<div class="grid"><section class="card"><div class="row"><h2>用量趋势</h2><small>'+(step===1?'按天':step+' 天一组')+' · Token</small></div><div class="chartbox"><div class="chart">'+chart+'</div></div><small>柱下为起始日，悬停查看精确值</small></section><section class="card"><div class="row"><h2>成员排行</h2><small>当前范围</small></div>'+ranking+'</section></div>'+
+ '<section class="card"><div class="row"><h2>用量明细</h2><div class="keys">'+buttons(['按会话','按轮次'],+byTurn,'order')+'</div></div><p class="muted">按用量从高到低排列，展开查看每日拆分。</p><br>'+(list||'<p class="empty">没有匹配记录，请调整筛选。</p>')+'</section>'
+ const a=db.stats
+ $('coverage').textContent='全库覆盖 · '+a.covered+'/'+db.data.length+' 个会话有有效增量，成员日志 '+a.files+' 份，分叉 '+a.forks+' 份。排除非成员日志 '+a.outside+' 份。跳过重复 '+a.duplicates+'、继承 '+a.inherited+'、缺失 '+a.missing+'、异常 '+a.errors+'，跨缺口增量 '+a.partial+'。'+'仅统计已识别的本机机器人成员目录。按计数上报时间归日，缓存包含在输入内，推理包含在输出内。无计数不等于没有使用。'
+}
+document.addEventListener('click',e=>{
+ const d=e.target.dataset
+
+ if(d.range!=null){range=+d.range;render()}
+ if(d.order!=null){byTurn=!!+d.order;render()}
+})
+$('member').onchange=render
+async function refresh(){
+ $('refresh').disabled=true;$('notice').textContent='正在读取本机计数…'
+ try{
+   const m=$('member').value
+   db=await window.orca.plugin.request('usage.read',{}, {timeoutMs:120000})
+   $('member').innerHTML='<option value="">全部成员</option>'+[...db.members,'未知'].map(x=>'<option>'+x+'</option>').join('')
+   $('member').value=db.members.includes(m)||m==='未知'?m:''
+   $('mode').textContent='本机 · 只读'
+   $('stamp').textContent='更新于 '+db.updated+' 北京时间'
+   $('notice').textContent=''
+   render()
+ }catch{$('notice').textContent='读取失败，请检查本机日志目录及插件加载状态。已有数据保留。'}
+ finally{$('refresh').disabled=false}
+}
+$('refresh').onclick=()=>refresh()
+
+let width=innerWidth
+window.addEventListener('resize',()=>{if(db&&width!==innerWidth){width=innerWidth;render()}})
+refresh()
+</script></html>

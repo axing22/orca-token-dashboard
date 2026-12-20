@@ -1,0 +1,12 @@
+.orca/
+.DS_Store
+node_modules/
+*.log
+*.jsonl
+.env*
+*.local
+*.tmp
+*.png
+!demo.png
+coverage/
+dist/
